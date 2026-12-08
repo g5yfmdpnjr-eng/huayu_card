@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宝宝华语点读卡</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft YaHei", "SimHei", sans-serif;}
+body{background:#f0f9ff;text-align:center;padding:20px;min-height:100vh;}
+h1{color:#ff6b6b;font-size:28px;margin-bottom:20px;}
+.card-container{perspective:1000px;width:260px;height:340px;margin:20px auto;}
+.card{width:100%;height:100%;position:relative;cursor:pointer;transform-style:preserve-3d;transition:transform 0.4s;}
+.card.flipped{transform:rotateY(180deg);}
+.card-front, .card-back{position:absolute;width:100%;height:100%;border-radius:24px;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,0.12);}
+.card-front{background:#ffffff;}
+.card-front .char{font-size:110px;font-weight:bold;color:#ff4d6d;line-height:1;}
+.card-front .hint{font-size:18px;color:#888;margin-top:10px;}
+.card-back{background:#fff8e1;transform:rotateY(180deg);padding:20px;}
+.card-back img{width:160px;height:160px;object-fit:contain;margin-bottom:15px;border-radius:16px;}
+.card-back .char-back{font-size:72px;font-weight:bold;color:#2f9e44;}
+.tap-hint{color:#555;font-size:16px;margin-top:15px;}
+.nav{display:flex;justify-content:center;gap:20px;margin-top:30px;}
+.btn{padding:14px 32px;font-size:20px;border:none;border-radius:14px;background:#4dabf7;color:white;cursor:pointer;touch-action:manipulation;}
+.btn:active{transform:scale(0.96);}
+.btn:disabled{background:#ccc;cursor:not-allowed;opacity:0.6;}
+.page-info{font-size:20px;color:#444;margin:0 10px;line-height:50px;}
+.stars{margin-top:20px;font-size:28px;color:#ffc107;}
+</style>
+</head>
+<body>
+
+<h1>🌟 宝宝华语点读卡</h1>
+
+<div class="card-container" id="card" onclick="playSound()">
+  <div class="card">
+    <div class="card-front">
+      <div class="char" id="char-front">人</div>
+      <div class="hint">👆 点一点听声音</div>
+    </div>
+    <div class="card-back">
+      <img id="card-img" src="https://cdn-icons-png.flaticon.com/512/1140/1140406.png" alt="">
+      <div class="char-back" id="char-back">人</div>
+    </div>
+  </div>
+</div>
+
+<div class="tap-hint">👆 点卡片：听读音 ↔ 看图片</div>
+
+<div class="stars" id="stars">⭐ ⭐ ⭐</div>
+
+<div class="nav">
+  <button class="btn" id="prevBtn" onclick="prevCard()">⬅️ 上一张</button>
+  <span class="page-info"><span id="page">1</span> / 6</span>
+  <button class="btn" onclick="nextCard()">下一张 ➡️</button>
+</div>
+
+<script>
+// 📚 字卡内容 — 你可以随时在这里加更多字！
+const cards = [
+  { char: '人', img: 'https://cdn-icons-png.flaticon.com/512/1140/1140406.png', pinyin: 'rén', sound: '一个人的人' },
+  { char: '手', img: 'https://cdn-icons-png.flaticon.com/512/3283/3283147.png', pinyin: 'shǒu', sound: '小手的手' },
+  { char: '口', img: 'https://cdn-icons-png.flaticon.com/512/674/674496.png', pinyin: 'kǒu', sound: '嘴巴口' },
+  { char: '目', img: 'https://cdn-icons-png.flaticon.com/512/3059/3059908.png', pinyin: 'mù', sound: '眼睛目' },
+  { char: '日', img: 'https://cdn-icons-png.flaticon.com/512/871/871221.png', pinyin: 'rì', sound: '太阳日' },
+  { char: '月', img: 'https://cdn-icons-png.flaticon.com/512/892/892458.png', pinyin: 'yuè', sound: '月亮月' }
+];
+
+let current = 0;
+let isFlipped = false;
+const cardEl = document.getElementById('card');
+
+// 更新卡片
+function updateCard(){
+  const c = cards[current];
+  document.getElementById('char-front').textContent = c.char;
+  document.getElementById('char-back').textContent = c.char;
+  document.getElementById('card-img').src = c.img;
+  document.getElementById('page').textContent = current + 1;
+  document.getElementById('prevBtn').disabled = current === 0;
+  isFlipped = false;
+  cardEl.classList.remove('flipped');
+}
+
+// 播放读音
+function playSound(){
+  const c = cards[current];
+  // 翻转卡片
+  isFlipped = !isFlipped;
+  if(isFlipped){
+    cardEl.classList.add('flipped');
+  }else{
+    cardEl.classList.remove('flipped');
+  }
+  // 语音朗读
+  if ('speechSynthesis' in window) {
+    const utter = new SpeechSynthesisUtterance(c.char + '，' + c.sound);
+    utter.lang = 'zh-CN';
+    utter.rate = 0.75; // 慢一点，适合宝宝听
+    utter.volume = 1;
+    speechSynthesis.speak(utter);
+  }
+}
+
+function nextCard(){
+  if(current < cards.length - 1){
+    current++;
+    updateCard();
+    setTimeout(playSound, 200);
+  }
+}
+
+function prevCard(){
+  if(current > 0){
+    current--;
+    updateCard();
+    setTimeout(playSound, 200);
+  }
+}
+
+// 键盘支持
+document.addEventListener('keydown', e => {
+  if(e.key === 'ArrowLeft') prevCard();
+  if(e.key === 'ArrowRight') nextCard();
+  if(e.key === ' ' || e.key === 'Enter') { e.preventDefault(); playSound(); }
+});
+
+updateCard();
+</script>
+
+</body>
+</html>
